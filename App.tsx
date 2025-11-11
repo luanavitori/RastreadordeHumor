@@ -3,24 +3,27 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import TelaInicio from "./src/screens/HomeScreen";
-import TelaRegistrar from "./src/screens/RegistrarScreen";
-import TelaResumo from "./src/screens/ResumoScreen";
-import TelaSobre from "./src/screens/AboutScreen";
+import TelaInicio from "./src/components/TelaInicio";
+import TelaRegistrar from "./src/components/TelaRegistrar";
+import TelaResumo from "./src/components/TelaResumo";
+import TelaSobre from "./src/components/TelaSobre";
 
-const Stack = createStackNavigator();
+export type RootStackParamList = {
+  Inicio: undefined;
+  Registrar: undefined;
+  Resumo: undefined;
+  Sobre: undefined;
+};
+
+const Stack = createStackNavigator<RootStackParamList>();
 
 export default function App() {
-  const [entries, setEntries] = useState([]);
+  const [entries, setEntries] = useState<any[]>([]);
 
   useEffect(() => {
     (async () => {
-      try {
-        const data = await AsyncStorage.getItem("@moodme_entries");
-        if (data) setEntries(JSON.parse(data));
-      } catch (e) {
-        console.log("Erro ao carregar dados:", e);
-      }
+      const data = await AsyncStorage.getItem("@humor_entries");
+      if (data) setEntries(JSON.parse(data));
     })();
   }, []);
 
@@ -28,12 +31,12 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Inicio">
         <Stack.Screen name="Inicio" options={{ headerShown: false }}>
-          {(props) => <HomeScreen {...props} />}
+          {(props) => <TelaInicio {...props} />}
         </Stack.Screen>
 
         <Stack.Screen name="Registrar" options={{ title: "Registrar Humor" }}>
           {(props) => (
-            <RegistrarScreen
+            <TelaRegistrar
               {...props}
               route={{ ...props.route, params: { entries, setEntries } }}
             />
@@ -42,14 +45,14 @@ export default function App() {
 
         <Stack.Screen name="Resumo" options={{ title: "Resumo" }}>
           {(props) => (
-            <ResumoScreen
+            <TelaResumo
               {...props}
               route={{ ...props.route, params: { entries, setEntries } }}
             />
           )}
         </Stack.Screen>
 
-        <Stack.Screen name="Sobre" component={AboutScreen} options={{ title: "Sobre o App" }} />
+        <Stack.Screen name="Sobre" component={TelaSobre} options={{ title: "Sobre o App" }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
